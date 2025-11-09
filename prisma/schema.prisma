@@ -1,0 +1,76 @@
+// This schema mirrors the public site's Prisma models for read/write
+// learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Example {
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  title          String
+  description    String
+  body           String           @default("")
+  imageUrl       String
+  monthlyRevenue Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  categories     ExampleCategory[]
+
+  @@index([slug])
+  @@index([createdAt])
+}
+
+model Category {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  slug      String           @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  examples  ExampleCategory[]
+
+  @@index([slug])
+}
+
+model ExampleCategory {
+  id         String   @id @default(cuid())
+  exampleId  String
+  categoryId String
+  example    Example  @relation(fields: [exampleId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([exampleId, categoryId])
+  @@index([exampleId])
+  @@index([categoryId])
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+
+
+
+
+
+
